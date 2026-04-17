@@ -51,7 +51,13 @@ async function analyzeSubmission(formData) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(formData),
   });
-  if (!res.ok && res.status !== 200) {
+  if (res.status === 429) {
+    const body = await res.json().catch(() => ({}));
+    const err = new Error('rate_limited');
+    err.retryAfter = body.retryAfter ?? 60;
+    throw err;
+  }
+  if (!res.ok) {
     throw new Error(`API error: ${res.status}`);
   }
   return res.json();
@@ -90,7 +96,15 @@ async function renderAnalysis(result, container) {
 
   countUp($('score'), result.score);
 
-  $('tags').innerHTML = (result.tags || []).map((t) => `<span class="result-tag">${t}</span>`).join('');
+  const tagsEl = $('tags');
+  tagsEl.replaceChildren(
+    ...(result.tags || []).map((t) => {
+      const span = document.createElement('span');
+      span.className = 'result-tag';
+      span.textContent = t;
+      return span;
+    })
+  );
   $('strengths').textContent = (result.strengths || []).join(' · ');
   $('risks').textContent = (result.risks || []).join(' · ');
 
@@ -131,7 +145,14 @@ function initFounderForm() {
       await renderAnalysis(analysis, result);
     } catch (err) {
       console.error(err);
-      loading.innerHTML = '<p style="color: var(--text-70)">Something went wrong. Please try again.</p>';
+      const msg = err.message === 'rate_limited'
+        ? `Too many submissions. Try again in ${err.retryAfter}s.`
+        : 'Something went wrong. Please try again.';
+      loading.textContent = '';
+      const p = document.createElement('p');
+      p.style.color = 'var(--text-70)';
+      p.textContent = msg;
+      loading.appendChild(p);
     }
   });
 }

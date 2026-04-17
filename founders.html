@@ -26,18 +26,18 @@
         <h1 class="gradient-text" style="font-size: 36px; font-weight: 600; text-align: center; margin-bottom: 12px; letter-spacing: -0.5px;">Tell us what you're building.</h1>
         <p style="color: var(--text-70); text-align: center; margin-bottom: 28px;">We read every submission. You'll get a real AI-generated analysis in under 10 seconds — and our team reviews everything that scores above 70.</p>
 
-        <form id="founder-form" class="form">
-          <input class="field" type="text" name="companyName" placeholder="Company name" required>
-          <input class="field" type="url" name="website" placeholder="Website URL" required>
+        <form id="founder-form" class="form" aria-label="Founder submission form">
+          <input class="field" type="text" name="companyName" placeholder="Company name" aria-label="Company name" required>
+          <input class="field" type="url" name="website" placeholder="Website URL" aria-label="Website URL" required>
           <div class="form-row">
-            <select class="field" name="stage" required>
+            <select class="field" name="stage" aria-label="Stage" required>
               <option value="">Stage</option>
               <option>Pre-seed</option>
               <option>Seed</option>
               <option>Series A</option>
               <option>Later</option>
             </select>
-            <select class="field" name="sector" required>
+            <select class="field" name="sector" aria-label="Sector" required>
               <option value="">Sector</option>
               <option>B2B SaaS</option>
               <option>Fintech</option>
@@ -49,9 +49,9 @@
               <option>Other</option>
             </select>
           </div>
-          <textarea class="field" name="description" placeholder="What are you building? (2–3 sentences)" required></textarea>
-          <textarea class="field" name="traction" placeholder="Traction to date (users, revenue, partnerships…)" required></textarea>
-          <input class="field" type="email" name="founderEmail" placeholder="Your email" required>
+          <textarea class="field" name="description" placeholder="What are you building? (2–3 sentences)" aria-label="What are you building" required></textarea>
+          <textarea class="field" name="traction" placeholder="Traction to date (users, revenue, partnerships…)" aria-label="Traction to date" required></textarea>
+          <input class="field" type="email" name="founderEmail" placeholder="Your email" aria-label="Your email" required>
           <button type="submit" class="btn btn-primary form-submit">Submit pitch →</button>
         </form>
       </div>
