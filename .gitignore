@@ -59,3 +59,10 @@ env/
 # Claude / Superpowers
 .claude/
 .superpowers/
+
+# Local dev helpers (not part of the deployed build)
+scripts/
+
+# Local test artifacts
+.playwright-mcp/
+*.png
