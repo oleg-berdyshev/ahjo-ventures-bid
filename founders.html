@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For Founders — Ahjo Ventures</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-bg">
+    <nav class="nav">
+      <a href="/" class="nav-logo">◆ AHJO VENTURES</a>
+      <div class="nav-links">
+        <a href="/#portfolio">Portfolio</a>
+        <a href="/#about">About</a>
+        <a href="/founders">For Founders</a>
+      </div>
+    </nav>
+
+    <section class="section" style="padding-top: 60px;">
+      <div id="submission-wrap" style="max-width: 540px; margin: 0 auto;">
+        <div class="label label-accent" style="text-align: center; margin-bottom: 16px;">◆ FOR FOUNDERS</div>
+        <h1 class="gradient-text" style="font-size: 36px; font-weight: 600; text-align: center; margin-bottom: 12px; letter-spacing: -0.5px;">Tell us what you're building.</h1>
+        <p style="color: var(--text-70); text-align: center; margin-bottom: 28px;">We read every submission. You'll get a real AI-generated analysis in under 10 seconds — and our team reviews everything that scores above 70.</p>
+
+        <form id="founder-form" class="form">
+          <input class="field" type="text" name="companyName" placeholder="Company name" required>
+          <input class="field" type="url" name="website" placeholder="Website URL" required>
+          <div class="form-row">
+            <select class="field" name="stage" required>
+              <option value="">Stage</option>
+              <option>Pre-seed</option>
+              <option>Seed</option>
+              <option>Series A</option>
+              <option>Later</option>
+            </select>
+            <select class="field" name="sector" required>
+              <option value="">Sector</option>
+              <option>B2B SaaS</option>
+              <option>Fintech</option>
+              <option>ClimateTech</option>
+              <option>DevTools</option>
+              <option>Consumer</option>
+              <option>HealthTech</option>
+              <option>AI / Infrastructure</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <textarea class="field" name="description" placeholder="What are you building? (2–3 sentences)" required></textarea>
+          <textarea class="field" name="traction" placeholder="Traction to date (users, revenue, partnerships…)" required></textarea>
+          <input class="field" type="email" name="founderEmail" placeholder="Your email" required>
+          <button type="submit" class="btn btn-primary form-submit">Submit pitch →</button>
+        </form>
+      </div>
+
+      <div id="analyzing" class="analyzing" hidden>
+        <div><span class="analyzing-dot"></span><span class="label">ANALYZING YOUR PITCH</span></div>
+        <p style="color: var(--text-50); font-size: 12px; margin-top: 16px;">Claude Haiku is reading your submission…</p>
+      </div>
+
+      <div id="result" class="result" hidden></div>
+    </section>
+
+    <footer class="footer">
+      © 2026 Ahjo Ventures Oy · Helsinki, Finland
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>
