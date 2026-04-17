@@ -3,7 +3,11 @@
 A working demo of the VC website + AI deal-flow system described in Ahjo Ventures' RFP.
 
 **Live demo:** https://ahjo-ventures-bid.vercel.app _(will be updated to the real URL post-deploy)_
-**What to try:** Go to `/founders`, fill out the pitch form, and see a real Claude-generated analysis in ~5 seconds.
+**What to try:** Go to `/founders`, paste your own Anthropic API key (stored only in your browser tab — never on our servers), fill out the pitch form, and see a real Claude-generated analysis in ~5 seconds. Don't have a key? Get one at [console.anthropic.com](https://console.anthropic.com) — free credits cover hundreds of demo runs.
+
+## Bring-your-own-key
+
+This demo uses a **BYOK** model. The visitor pastes their own Anthropic API key into the page; it lives only in the browser's `sessionStorage`, travels as a header on a single request to our Vercel Edge Function, and is immediately forwarded to Anthropic. The server never stores it, never logs it, and retains nothing after the response. Closing the tab clears the key. This architecture proves the AI integration is real without any shared billing exposure.
 
 ## What's in this prototype
 
@@ -35,11 +39,12 @@ At Claude Haiku 4.5 prices with prompt caching:
 
 ```bash
 npm install
-cp .env.example .env.local
-# Add your ANTHROPIC_API_KEY to .env.local
 npx vercel dev
-# Open http://localhost:3000
+# Open http://localhost:3000/founders
+# Paste your Anthropic key into the "Live AI — bring your own key" panel
 ```
+
+You can optionally set `ANTHROPIC_API_KEY` in `.env.local` as a fallback (used when a request arrives without the `x-anthropic-key` header — useful for server-to-server testing). The deployed demo does NOT set this env var, so the BYOK flow is always active in production.
 
 ## What would change for production
 

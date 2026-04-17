@@ -45,16 +45,39 @@ function typewriter(el, text, speed = 18) {
   });
 }
 
+const KEY_STORAGE = 'ahjo_anthropic_key';
+
+function getStoredKey() {
+  try { return sessionStorage.getItem(KEY_STORAGE) || ''; } catch { return ''; }
+}
+function setStoredKey(k) {
+  try { sessionStorage.setItem(KEY_STORAGE, k); } catch {}
+}
+function clearStoredKey() {
+  try { sessionStorage.removeItem(KEY_STORAGE); } catch {}
+}
+
 async function analyzeSubmission(formData) {
+  const headers = { 'Content-Type': 'application/json' };
+  const key = getStoredKey();
+  if (key) headers['x-anthropic-key'] = key;
+
   const res = await fetch('/api/analyze', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify(formData),
   });
+
   if (res.status === 429) {
     const body = await res.json().catch(() => ({}));
     const err = new Error('rate_limited');
     err.retryAfter = body.retryAfter ?? 60;
+    throw err;
+  }
+  if (res.status === 401) {
+    const body = await res.json().catch(() => ({}));
+    const err = new Error(body.error || 'missing_key');
+    err.userMessage = body.message;
     throw err;
   }
   if (!res.ok) {
@@ -118,6 +141,49 @@ async function renderAnalysis(result, container) {
   }
 }
 
+function initKeyPanel() {
+  const panel = document.querySelector('#key-panel');
+  if (!panel) return;
+  const needs = document.querySelector('#key-panel-needs');
+  const set = document.querySelector('#key-panel-set');
+  const input = document.querySelector('#api-key-input');
+  const saveBtn = document.querySelector('#api-key-save');
+  const clearBtn = document.querySelector('#api-key-clear');
+  const hint = document.querySelector('#api-key-hint');
+  const errEl = document.querySelector('#api-key-error');
+
+  function render() {
+    const key = getStoredKey();
+    if (key) {
+      needs.hidden = true;
+      set.hidden = false;
+      hint.textContent = `(${key.slice(0, 7)}…${key.slice(-4)})`;
+    } else {
+      needs.hidden = false;
+      set.hidden = true;
+    }
+  }
+
+  function save() {
+    const k = input.value.trim();
+    errEl.hidden = true;
+    if (!k.startsWith('sk-ant-')) {
+      errEl.hidden = false;
+      errEl.textContent = 'That does not look like an Anthropic key (should start with "sk-ant-").';
+      return;
+    }
+    setStoredKey(k);
+    input.value = '';
+    render();
+  }
+
+  saveBtn.addEventListener('click', save);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+  clearBtn.addEventListener('click', () => { clearStoredKey(); render(); });
+
+  render();
+}
+
 function initFounderForm() {
   const form = document.querySelector('#founder-form');
   if (!form) return;
@@ -134,6 +200,17 @@ function initFounderForm() {
       return;
     }
 
+    if (!getStoredKey()) {
+      const input = document.querySelector('#api-key-input');
+      const errEl = document.querySelector('#api-key-error');
+      if (errEl) {
+        errEl.hidden = false;
+        errEl.textContent = 'Enter your Anthropic API key above to run the live analysis.';
+      }
+      if (input) input.focus();
+      return;
+    }
+
     form.querySelector('button[type="submit"]').disabled = true;
     wrap.hidden = true;
     loading.hidden = false;
@@ -145,9 +222,15 @@ function initFounderForm() {
       await renderAnalysis(analysis, result);
     } catch (err) {
       console.error(err);
-      const msg = err.message === 'rate_limited'
-        ? `Too many submissions. Try again in ${err.retryAfter}s.`
-        : 'Something went wrong. Please try again.';
+      let msg;
+      if (err.message === 'rate_limited') {
+        msg = `Too many submissions. Try again in ${err.retryAfter}s.`;
+      } else if (err.message === 'invalid_key' || err.message === 'missing_key' || err.message === 'invalid_key_format') {
+        msg = err.userMessage || 'Please provide a valid Anthropic API key and try again.';
+        clearStoredKey();
+      } else {
+        msg = 'Something went wrong. Please try again.';
+      }
       loading.textContent = '';
       const p = document.createElement('p');
       p.style.color = 'var(--text-70)';
@@ -159,5 +242,6 @@ function initFounderForm() {
 
 document.addEventListener('DOMContentLoaded', () => {
   initScrollReveal();
+  initKeyPanel();
   initFounderForm();
 });

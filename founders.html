@@ -26,6 +26,23 @@
         <h1 class="gradient-text" style="font-size: 36px; font-weight: 600; text-align: center; margin-bottom: 12px; letter-spacing: -0.5px;">Tell us what you're building.</h1>
         <p style="color: var(--text-70); text-align: center; margin-bottom: 28px;">We read every submission. You'll get a real AI-generated analysis in under 10 seconds — and our team reviews everything that scores above 70.</p>
 
+        <div id="key-panel" class="key-panel">
+          <div id="key-panel-needs" class="key-panel-needs">
+            <div class="key-panel-title">◆ Live AI — bring your own key</div>
+            <p class="key-panel-help">This demo calls Anthropic's Claude API using <strong>your</strong> key. The key stays in your browser tab (sessionStorage) and is sent directly to our edge function → Anthropic. It is never stored, never logged. Clear by closing the tab.</p>
+            <p class="key-panel-help">Don't have one? Get a key at <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> (free credit included). Each analysis costs ~$0.001.</p>
+            <div class="key-panel-row">
+              <input id="api-key-input" class="field" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" aria-label="Anthropic API key">
+              <button id="api-key-save" type="button" class="btn btn-primary">Use key</button>
+            </div>
+            <div id="api-key-error" class="key-panel-error" hidden></div>
+          </div>
+          <div id="key-panel-set" class="key-panel-set" hidden>
+            <span class="key-panel-status">✓ Using your key <span id="api-key-hint" class="key-panel-hint"></span></span>
+            <button id="api-key-clear" type="button" class="btn btn-ghost key-panel-clear">Clear</button>
+          </div>
+        </div>
+
         <form id="founder-form" class="form" aria-label="Founder submission form">
           <input class="field" type="text" name="companyName" placeholder="Company name" aria-label="Company name" required>
           <input class="field" type="url" name="website" placeholder="Website URL" aria-label="Website URL" required>

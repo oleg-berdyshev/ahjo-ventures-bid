@@ -56,10 +56,23 @@ export default async function handler(req) {
   const err = validate(body);
   if (err) return json({ error: err }, 400);
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  // Bring-your-own-key: client sends their Anthropic key in a header.
+  // The key is used in-memory for this request only — never stored, never logged.
+  const userKey = req.headers.get('x-anthropic-key')?.trim();
+  const apiKey = userKey || process.env.ANTHROPIC_API_KEY;
+
   if (!apiKey) {
-    console.warn('[analyze] ANTHROPIC_API_KEY missing — serving fallback');
-    return json({ ...fallbackAnalysis(body), companyName: body.companyName });
+    return json(
+      { error: 'missing_key', message: 'No Anthropic API key provided. Enter one on the page to enable live analysis.' },
+      401
+    );
+  }
+
+  if (!apiKey.startsWith('sk-ant-')) {
+    return json(
+      { error: 'invalid_key_format', message: 'That does not look like an Anthropic API key (should start with "sk-ant-").' },
+      400
+    );
   }
 
   try {
@@ -82,7 +95,12 @@ export default async function handler(req) {
     console.log('[analyze] ok', { company: body.companyName, score: toolUse.input?.score });
     return json({ ...toolUse.input, companyName: body.companyName });
   } catch (e) {
-    console.error('[analyze] Anthropic error', e?.message || e);
+    // Redact any occurrence of the key in error messages before logging.
+    const safeMsg = String(e?.message || e).replaceAll(apiKey, 'sk-ant-REDACTED');
+    console.error('[analyze] Anthropic error', safeMsg);
+    if (e?.status === 401) {
+      return json({ error: 'invalid_key', message: 'That API key was rejected by Anthropic. Check the key and try again.' }, 401);
+    }
     return json({ ...fallbackAnalysis(body), companyName: body.companyName });
   }
 }
